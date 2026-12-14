@@ -1,0 +1,158 @@
+{
+  "version": "20.0",
+  "edition": "Playtest Edition",
+  "status": "frozen_candidate",
+  "source": "19.3 config 0 = 19.2 config 2",
+  "defaultHP": 26,
+  "ragePointsPerCharge": 5,
+  "refundUnit": "rage_point",
+  "maxAttack": 14,
+  "maxBaseDefense": 6,
+  "attackBonusCap": 6,
+  "inventorySlots": 3,
+  "normalHealingPotionHP": 3,
+  "roles": [
+    {
+      "role": "Berserker",
+      "hp": 28,
+      "rageRefund": 2,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Gambler",
+      "hp": 27,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Vampire",
+      "hp": 30,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Dark Knight",
+      "hp": 27,
+      "rageRefund": 2,
+      "refundCondition": "on_item_sacrifice",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Assassin",
+      "hp": 28,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Dragon",
+      "hp": 27,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Duelist",
+      "hp": 26,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Witch",
+      "hp": 28,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Mage",
+      "hp": 26,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Sniper",
+      "hp": 28,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Engineer",
+      "hp": 29,
+      "rageRefund": 2,
+      "refundCondition": "on_attack_skill_with_item",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Nomad",
+      "hp": 29,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Illusionist",
+      "hp": 27,
+      "rageRefund": 1,
+      "refundCondition": "on_skill_use",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Puppeteer",
+      "hp": 28,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    },
+    {
+      "role": "Gladiator",
+      "hp": 28,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 2
+    },
+    {
+      "role": "Fortune Knight",
+      "hp": 27,
+      "rageRefund": 0,
+      "refundCondition": "none",
+      "skillCostCharges": 1
+    }
+  ],
+  "simulatorValidation": {
+    "fullTraceMatches": 280,
+    "players": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16
+    ],
+    "policies": [
+      "focus",
+      "mixed"
+    ]
+  },
+  "balanceEvidence": {
+    "source": "V19.3 confirmation config 0",
+    "relativeSDPercent": 13.84,
+    "rolesScore90To110": 13,
+    "games": 3750,
+    "testedPlayerCounts": [
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "note": "Prior simulation evidence, not a new balance run or proof of global optimality."
+  }
+}

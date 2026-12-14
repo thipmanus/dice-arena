@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101013">
+  <meta name="description" content="Dice Arena V20.0 · เลือกนักสู้และจดสถานะเกมบนโต๊ะ">
+  <title>Dice Arena · v0.1 (beta)</title>
+  <link rel="icon" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><img src="./assets/icons/icon-192.png" width="42" height="42" alt=""><strong>DICE ARENA</strong><span>v0.1 (beta)</span></div>
+      <div class="pwa">
+        <span id="offline-status" class="pwa-status" hidden>พร้อมออฟไลน์</span>
+        <button id="settings" class="quiet-button" type="button" aria-haspopup="dialog">ตั้งค่า</button>
+        <button id="update" class="quiet-button" type="button" hidden>เปิดเวอร์ชันใหม่</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="app-status" class="status" role="alert"></p>
+    <section id="gate" class="gate" aria-labelledby="gate-title">
+      <img src="./assets/icons/icon-192.png" width="72" height="72" alt="">
+      <h1 id="gate-title">ปลดล็อก Dice Arena</h1>
+      <form id="unlock-form">
+        <label for="access-code">รหัสเข้าแอป</label>
+        <div class="password-row">
+          <input type="password" id="access-code" required autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="auth-status">
+          <button id="show-code" class="quiet-button" type="button" aria-controls="access-code" aria-pressed="false">แสดง</button>
+        </div>
+        <p id="auth-status" class="status" role="alert"></p>
+        <button id="unlock" class="primary-button" type="submit">ปลดล็อก <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+    <section id="selection" aria-labelledby="selection-title" hidden>
+      <div class="page-heading">
+        <h1 id="selection-title" tabindex="-1">เลือกนักสู้</h1>
+        <span id="position" class="position" aria-hidden="true"></span>
+      </div>
+      <div class="selection-layout">
+        <div class="selection-art">
+          <figure id="profile" class="hero">
+            <img id="portrait" decoding="async" src="./assets/characters/placeholder.webp" alt="">
+            <figcaption><h2 id="role-name"></h2><p id="playstyle"></p></figcaption>
+          </figure>
+          <div class="roster-heading"><h2 id="roster-heading">นักสู้ทั้งหมด</h2><span aria-hidden="true">← →</span></div>
+          <div id="roster" class="roster" role="group" aria-labelledby="roster-heading"></div>
+        </div>
+        <div class="fighter-data">
+          <dl id="stats" class="stats"></dl>
+          <section class="skill" aria-labelledby="skill-name">
+            <p class="kicker">สกิล</p>
+            <h2 id="skill-name"></h2>
+            <p id="skill-summary"></p>
+            <dl class="tradeoffs">
+              <div><dt>จุดเด่น</dt><dd id="strength"></dd></div>
+              <div><dt>จุดอ่อน</dt><dd id="weakness"></dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+      <div class="actions"><button id="confirm-role" class="primary-button" type="button">เลือกตัวละคร <span aria-hidden="true">→</span></button></div>
+      <p id="selection-announcement" class="sr-only" role="status"></p>
+    </section>
+    <section id="active" aria-labelledby="active-title" hidden></section>
+    <section id="recovery" hidden>
+      <h1>เปิดเกมที่บันทึกไว้ไม่ได้</h1>
+      <div class="recovery-actions">
+        <button id="retry" class="quiet-button" type="button">ลองอีกครั้ง</button>
+        <button id="clear-corrupt" class="quiet-button" type="button" hidden>ลบเกมที่เปิดไม่ได้</button>
+      </div>
+    </section>
+    <noscript><p>เปิดใช้งาน JavaScript เพื่อเลือก Role และบันทึกเกม</p></noscript>
+  </main>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <div class="section-heading"><h2 id="settings-title">ตั้งค่า</h2><button class="quiet-button" value="close" autofocus>ปิด</button></div>
+      <fieldset id="themes" class="themes">
+        <legend>ธีม</legend>
+        <div class="theme-grid">
+          <label><input type="radio" name="theme" value="arena"><span class="theme-swatch" aria-hidden="true"></span> Arena</label>
+          <label><input type="radio" name="theme" value="dnd"><span class="theme-swatch" aria-hidden="true"></span> D&amp;D</label>
+          <label><input type="radio" name="theme" value="dark"><span class="theme-swatch" aria-hidden="true"></span> Dark</label>
+          <label><input type="radio" name="theme" value="pastel"><span class="theme-swatch" aria-hidden="true"></span> พาสเทล</label>
+        </div>
+      </fieldset>
+      <p id="theme-status" class="status" role="alert"></p>
+      <button id="lock" class="quiet-button" type="button" hidden>ล็อกแอป</button>
+    </form>
+  </dialog>
+  <dialog id="dice-guide" aria-labelledby="dice-guide-title">
+    <div class="section-heading">
+      <h2 id="dice-guide-title">คู่มือลูกเต๋า</h2>
+      <form method="dialog"><button class="quiet-button" value="close" autofocus>ปิด</button></form>
+    </div>
+    <div id="dice-guide-content" class="dice-guide-content"></div>
+  </dialog>
+  <dialog id="item-dialog" aria-labelledby="item-title">
+    <div class="section-heading">
+      <h2 id="item-title">ไอเทม</h2>
+      <form method="dialog"><button class="quiet-button" value="close" autofocus>ปิด</button></form>
+    </div>
+    <p id="item-effect" class="item-effect"></p>
+  </dialog>
+  <dialog id="end-dialog" aria-labelledby="end-title">
+    <form method="dialog">
+      <h2 id="end-title">จบเกมนี้?</h2>
+      <p>ข้อมูลและประวัติของเกมนี้จะถูกล้าง แล้วกลับไปหน้าเลือกนักสู้</p>
+      <div class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>กลับ</button>
+        <button class="primary-button" value="end">ยืนยันจบเกม</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
