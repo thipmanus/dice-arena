@@ -189,7 +189,7 @@ function setupHTML(current, mode, selectedSlot) {
       ${isPreRollSkill(role.id) ? `<label class="battle-option"><input name="pre-skill" type="checkbox" ${canUseSkill(current.state, role) ? '' : 'disabled'}> ใช้ ${role.skillName} ก่อนทอย <small>${role.skillCostCharges} Charge</small></label>` : ''}
     ` : `
       <label class="battle-field">ATK ที่ได้รับ <input name="incoming" type="number" min="0" max="${MAX_ATTACK}" inputmode="numeric" placeholder="0–${MAX_ATTACK}" required></label>
-      ${counter ? '<p class="battle-note">เลือก Counter Blade แล้ว · รับ ATK เต็มแล้วตีสวน</p>'
+      ${counter ? '<p class="battle-item-selection">จะใช้รอบนี้ · Counter Blade <span class="battle-note">· รับ ATK เต็มแล้วตีสวน</span></p>'
         : current.state.inventory.includes('counter-blade') ? '<p class="battle-note">แตะ Counter Blade ในไอเทมก่อนทอยเพื่อตีสวน</p>' : ''}
     `}
     <button type="submit" class="primary-button battle-cta">${counter ? 'ทอยตีสวน' : 'ทอยเต๋า'} <span aria-hidden="true">→</span></button>
@@ -226,8 +226,10 @@ function pickHTML(current, roll, choice) {
       ${attack && skill && role.id === 'illusionist' ? `<label class="battle-field">กติกาเป้าหมาย
         <select name="target-face"><option value="original">เดิม (${preview.effective[0]})</option><option value="alternate" ${choice.alternate ? 'selected' : ''}>ตรงข้าม (${7 - preview.effective[0]})</option></select></label>` : ''}
       ${target ? `<div class="target-readout"><strong>${attackTargetText(roll, role, skill, choice)}</strong></div>`
-        : `<p class="battle-note">รับ ${roll.incoming} ATK${roll.counterSlot >= 0 ? ' · ใช้ Counter Blade' : ''}</p>`}
-      ${slots.length ? `<p class="battle-note">${choice.slot >= 0 ? `เลือก ${itemsById.get(current.state.inventory[choice.slot] ?? '')?.name}` : 'แตะไอเทมด้านล่างเพื่อใช้ในรอบนี้'}</p>` : ''}
+        : `<p class="battle-note">รับ ${roll.incoming} ATK</p>`}
+      ${roll.counterSlot >= 0 ? '<p class="battle-item-selection">จะใช้รอบนี้ · Counter Blade</p>'
+        : choice.slot >= 0 ? `<p class="battle-item-selection">จะใช้รอบนี้ · ${itemsById.get(current.state.inventory[choice.slot] ?? '')?.name}</p>`
+          : slots.length ? '<p class="battle-note">แตะไอเทมด้านล่างเพื่อใช้ในรอบนี้</p>' : ''}
       ${attack && skill && role.id === 'witch' && choice.slot >= 0 ? `<label class="battle-field">Enchantment
         <select name="witch-effect"><option value="heal">ฟื้น 3 HP</option><option value="power" ${choice.witchHeal ? '' : 'selected'}>ATK +2</option></select></label>` : ''}
       <button type="submit" class="primary-button battle-cta">${attack ? 'คำนวณการโจมตี' : 'ยืนยันการป้องกัน'} <span aria-hidden="true">→</span></button>

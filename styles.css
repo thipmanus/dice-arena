@@ -254,7 +254,12 @@ main { padding-block: clamp(1rem, 3vw, 2rem) .5rem; }
 }
 .item-slot:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 1px var(--muted); }
 .item-slot[aria-disabled="true"] { cursor: default; }
-.item-slot[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.item-slot[aria-pressed="true"] {
+  border-color: var(--item-tone);
+  background: color-mix(in srgb, var(--item-tone) 28%, var(--raised));
+  box-shadow: inset 0 0 0 1px var(--item-tone);
+}
+.item-selected { color: var(--text); font-weight: 750; }
 .item-symbol { display: grid; place-items: center; font-size: 1.25rem; }
 .item-slot[data-owned="false"] .item-symbol { filter: grayscale(1); opacity: .6; }
 .item-name { align-self: center; }
@@ -406,6 +411,7 @@ input[value="pastel"] + .theme-swatch { background: linear-gradient(110deg, #efe
 .battle-option input { accent-color: var(--accent); }
 .battle-option small { margin-inline-start: auto; color: var(--muted); }
 .battle-note, .last-result { color: var(--muted); font-size: .82rem; }
+.battle-item-selection { color: var(--accent); font-size: .82rem; font-weight: 750; }
 .last-result strong { color: var(--text); margin-inline-start: .25rem; }
 .roll-reveal { display: grid; gap: .48rem; }
 .dice-stage {

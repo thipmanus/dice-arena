@@ -244,7 +244,7 @@ function renderActive(current, animateRoll = false) {
     battleChoice.slot = -1;
   }
   const counterSlot = pending?.roll.counterSlot ?? -1;
-  const selectedSlot = counterSlot >= 0 ? counterSlot : battleChoice.slot;
+  const selectedSlot = counterSlot >= 0 ? counterSlot : pending?.choice?.slot ?? battleChoice.slot;
   document.body.style.setProperty('--role-accent', role.accent);
   active.innerHTML = `
     <div class="active-heading">
@@ -278,6 +278,7 @@ function renderActive(current, animateRoll = false) {
                 <span class="item-symbol" aria-hidden="true">${item.icon}</span>
                 <span class="item-count" aria-hidden="true">${count}</span>
                 <span class="item-name">${item.name}</span>
+                ${selected ? `<span class="item-selected" aria-hidden="true">✓ ${pending?.choice ? 'ยืนยันแล้ว' : 'เลือกใช้แล้ว'}</span>` : ''}
               </button>`;
             }).join('')}
           </div>

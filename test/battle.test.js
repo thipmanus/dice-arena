@@ -232,8 +232,16 @@ test('Defense uses the Counter Blade selected in Inventory without a response dr
   assert.ok(!guarding.includes('name="counter-slot"'), 'Defense still renders the response dropdown');
   assert.match(guarding, /ทอยเต๋า/);
   assert.match(countering, /ทอยตีสวน/);
+  assert.match(countering, /จะใช้รอบนี้ · Counter Blade/);
   assert.doesNotMatch(battleHTML(withBlade, 'attack', choice({ slot: 2 })), /ทอยตีสวน/);
   assert.doesNotMatch(battleHTML(started, 'defense', choice({ slot: 2 })), /ทอยตีสวน/);
+});
+
+test('the attack form names the item selected for this turn', () => {
+  const started = startGame('berserker', 'selected-item', at, 0.8);
+  const rolled = rollBattle(started, attack());
+  assert.doesNotMatch(battleHTML(rolled, 'attack', choice()), /จะใช้รอบนี้/);
+  assert.match(battleHTML(rolled, 'attack', choice({ slot: 0 })), /จะใช้รอบนี้ · Power Blade/);
 });
 
 test('a fixed adjacent attack tells the player which side to hit before and after confirming', () => {
