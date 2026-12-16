@@ -244,6 +244,13 @@ test('the attack form names the item selected for this turn', () => {
   assert.match(battleHTML(rolled, 'attack', choice({ slot: 0 })), /จะใช้รอบนี้ · Power Blade/);
 });
 
+test('the previous battle remains available in a collapsed summary after a counter edit', () => {
+  const started = startGame('berserker', 'previous-battle', at, 0);
+  const finished = finishBattle(announceBattle(rollBattle(started, attack()), choice()), 0, at);
+  const current = updateGame(finished, { type: 'counter', field: 'rage', delta: 1 }, at);
+  assert.match(battleHTML(current, 'attack', choice()), /<details class="last-roll"><summary>รอบก่อน · \d+ ATK/);
+});
+
 test('a fixed adjacent attack tells the player which side to hit before and after confirming', () => {
   const role = getRole('berserker');
   const started = startGame(role.id, 'adjacent-target', at, 0);

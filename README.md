@@ -1,4 +1,4 @@
-# Dice Arena v0.1 (beta)
+# Dice Arena v0.2 (beta)
 
 Offline personal battle dashboard for local tabletop play. Choose a Role, roll Attack or Defense, and use skills and Items on the same screen. Players share outgoing ATK and returned damage at the table. Count target directions among surviving players. For highest-HP and free-choice rules, select the target at the table using the instruction shown. Role skills display the permitted range or candidates. Copy the full history as text or export the game record as JSON from the history panel.
 

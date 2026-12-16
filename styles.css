@@ -407,9 +407,32 @@ input[value="pastel"] + .theme-swatch { background: linear-gradient(110deg, #efe
   color: var(--text);
   font: inherit;
 }
-.battle-option { min-height: 44px; display: flex; align-items: center; gap: .4rem; font-size: .82rem; }
-.battle-option input { accent-color: var(--accent); }
-.battle-option small { margin-inline-start: auto; color: var(--muted); }
+.battle-field:has(.battle-stepper) { grid-template-columns: minmax(0, 1fr) minmax(9rem, 50%); }
+.battle-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: .2rem; }
+.battle-stepper input { text-align: center; appearance: textfield; }
+.battle-stepper input::-webkit-inner-spin-button { appearance: none; }
+.battle-stepper > button { padding-inline: 0; font-size: 1rem; }
+.skill-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--raised);
+  cursor: pointer;
+}
+.skill-card input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.skill-card small { display: block; color: var(--muted); }
+.skill-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.skill-card:has(input:disabled) { color: var(--muted); cursor: default; }
+.skill-card:has(input:checked) { border-color: var(--accent); background: var(--hover); }
+.skill-indicator { width: 1.25rem; height: 1.25rem; flex: none; border: 1px solid var(--muted); border-radius: .3rem; text-align: center; line-height: 1.1; }
+.skill-card input:checked ~ .skill-indicator { background: var(--accent); color: var(--on-accent); }
+.skill-card input:checked ~ .skill-indicator::after { content: '✓'; }
+.inventory-cta { margin-block-start: .65rem; }
 .battle-note, .last-result { color: var(--muted); font-size: .82rem; }
 .battle-item-selection { color: var(--accent); font-size: .82rem; font-weight: 750; }
 .last-result strong { color: var(--text); margin-inline-start: .25rem; }
@@ -506,7 +529,8 @@ input[value="pastel"] + .theme-swatch { background: linear-gradient(110deg, #efe
 .roll-loot-icon { font-size: 1.25rem; }
 .roll-loot p, .roll-loot small { display: block; color: var(--muted); font-size: .72rem; line-height: 1.28; }
 .roll-loot strong { font-size: .89rem; }
-.last-roll { display: grid; gap: .48rem; }
+.last-roll summary { min-height: 44px; padding-block: .6rem; color: var(--muted); font-size: .82rem; cursor: pointer; }
+.last-roll > :not(summary) { margin-block-end: .45rem; }
 .dice-preview { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--muted); padding-block: .2rem .35rem; }
 .dice-preview.reroll .die { width: 33px; padding: 5px; }
 .target-readout, .battle-result { display: grid; gap: .28rem; background: var(--raised); padding: .62rem; border-radius: .4rem; }

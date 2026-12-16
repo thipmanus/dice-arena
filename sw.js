@@ -1,4 +1,4 @@
-const VERSION = '20.0.12';
+const VERSION = '20.0.13';
 const PREFIX = `dice-arena-assets:${self.registration.scope}:`;
 const CACHE = PREFIX + VERSION;
 const url = path => new URL(path, self.registration.scope).href;

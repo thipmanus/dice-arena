@@ -234,7 +234,8 @@ function renderActive(current, animateRoll = false) {
   const previousScroll = previousLog?.scrollTop ?? 0;
   const previousHeight = previousLog?.scrollHeight ?? 0;
   const [latest, ...older] = historyEntries(current);
-  const previousIncoming = active.querySelector('#roll-form input[name="incoming"]');
+  const draftFields = ['alive', 'incoming', 'pre-skill', 'returned'].map(name =>
+    /** @type {const} */ ([name, active.querySelector(`[name="${name}"]`)]));
   const pending = current.record.pending;
   const selectableSlots = pending && !pending.choice
     ? availableItems(current.state, role, pending.roll, pending.roll.preSkill || battleChoice.skill) : [];
@@ -282,6 +283,9 @@ function renderActive(current, animateRoll = false) {
               </button>`;
             }).join('')}
           </div>
+          ${pending && !pending.choice ? `<button id="confirm-battle" type="submit" form="choice-form" class="primary-button battle-cta inventory-cta">
+            ${pending.roll.mode === 'attack' ? 'คำนวณการโจมตี' : 'ยืนยันการป้องกัน'} <span aria-hidden="true">→</span>
+          </button>` : ''}
         </section>
       </div>
       <section class="history" aria-labelledby="history-title">
@@ -307,9 +311,14 @@ function renderActive(current, animateRoll = false) {
     const log = element('history-log', HTMLOListElement);
     log.scrollTop = previousScroll + log.scrollHeight - previousHeight;
   }
-  const incoming = active.querySelector('#roll-form input[name="incoming"]');
-  if (incoming instanceof HTMLInputElement && previousIncoming instanceof HTMLInputElement) {
-    incoming.value = previousIncoming.value;
+  for (const [name, previous] of draftFields) {
+    const field = active.querySelector(`[name="${name}"]`);
+    if (field instanceof HTMLInputElement && previous instanceof HTMLInputElement) {
+      if (field.type === 'checkbox') field.checked = !field.disabled && previous.checked;
+      else field.value = previous.value;
+    } else if (field instanceof HTMLSelectElement && previous instanceof HTMLSelectElement) {
+      field.value = previous.value;
+    }
   }
   const img = active.querySelector('img');
   if (img) img.addEventListener('error', () => useFallback(img));
@@ -410,6 +419,11 @@ active.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
   const button = event.target.closest('button');
   if (!button || button.getAttribute('aria-disabled') === 'true') return;
+  if (button.dataset.step) {
+    const input = button.closest('.battle-stepper')?.querySelector('input');
+    if (input instanceof HTMLInputElement) input.stepUp(Number(button.dataset.step));
+    return;
+  }
   if (button.id === 'dice-info' && game?.record.pending) {
     diceGuideContent.innerHTML = diceGuideHTML(game.record.pending.roll.mode);
     diceGuide.showModal();

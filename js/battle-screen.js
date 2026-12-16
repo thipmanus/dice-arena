@@ -1,5 +1,5 @@
-import { ATTACK_POINTS, DEFENSE_POINTS, TARGET_LABELS, applyBattle, availableItems, battleResult, canUseSkill, fortuneFaces, isPreRollSkill, MAX_ATTACK, MAX_PLAYERS, revealRoll, rolledDrop, targetOptions } from './battle.js';
-import { ITEMS, getRole, itemsById } from './catalog.js';
+import { ATTACK_POINTS, DEFENSE_POINTS, TARGET_LABELS, applyBattle, availableItems, battleResult, fortuneFaces, isPreRollSkill, MAX_ATTACK, MAX_PLAYERS, revealRoll, rolledDrop, targetOptions } from './battle.js';
+import { ITEMS, getRole, itemsById, RP_PER_CHARGE } from './catalog.js';
 
 /** @typedef {import('./game.js').Game} Game */
 /** @typedef {import('./battle.js').Choice} Choice */
@@ -156,7 +156,7 @@ export function attackTargetText(roll, role, skill, choice, chosen = []) {
 
 /** @param {Game} current */
 function lastBattleHTML(current) {
-  const index = current.undoStack.at(-1);
+  const index = [...current.undoStack].reverse().find(position => current.record.events[position].action.type === 'battle');
   if (index === undefined) return '';
   const action = current.record.events[index].action;
   if (action.type !== 'battle') return '';
@@ -165,9 +165,32 @@ function lastBattleHTML(current) {
   const outcome = action.battle.roll.mode === 'attack'
     ? `โจมตีล่าสุด <strong>${result.perTarget} ATK${result.targets.length > 1 ? ' ต่อคน' : ''}</strong> · ${attackTargetText(action.battle.roll, role, result.skill, action.battle.choice, result.targets)}`
     : `${action.battle.roll.counterSlot >= 0 ? 'ตีสวน' : `ป้องกันล่าสุด ${result.total} DEF`} <strong>เสีย ${current.transitions[index].before.hp - current.transitions[index].after.hp} HP</strong>${result.reflected ? ` · ส่งกลับ ${result.reflected} DMG` : ''}`;
-  return `<div class="last-roll"><p class="last-result">${outcome}</p>
+  const metric = action.battle.roll.mode === 'attack' ? `${result.perTarget} ATK`
+    : `${result.total} ${action.battle.roll.counterSlot >= 0 ? 'ATK สวนกลับ' : 'DEF'}`;
+  return `<details class="last-roll"><summary>รอบก่อน · ${metric}</summary><p class="last-result">${outcome}</p>
+    <div class="dice-preview">${dicePair(result.effective, 'ผลทอยรอบก่อน')}</div>
     ${result.itemDice ? `<div class="dice-preview reroll"><span>Lucky Dice</span>${dicePair(result.itemDice, 'ผลทอยใหม่')}</div>` : ''}
-    ${rollOutcomeHTML(action.battle.roll, role, action.battle.choice.fortune, result.effective, { loot, reroll: result.itemDice })}</div>`;
+    ${rollOutcomeHTML(action.battle.roll, role, action.battle.choice.fortune, result.effective, { loot, reroll: result.itemDice })}</details>`;
+}
+
+/** @param {'alive'|'returned'} name @param {string} label @param {number} value @param {number} min @param {number} max */
+function stepperHTML(name, label, value, min, max) {
+  return `<div class="battle-field"><label for="battle-${name}">${label}</label>
+    <div class="battle-stepper">
+      <button type="button" class="quiet-button" data-step="-1" aria-label="ลด ${label}">−</button>
+      <input id="battle-${name}" name="${name}" type="number" min="${min}" max="${max}" step="1" value="${value}" inputmode="numeric" required>
+      <button type="button" class="quiet-button" data-step="1" aria-label="เพิ่ม ${label}">+</button>
+    </div></div>`;
+}
+
+/** @param {Role} role @param {'pre-skill'|'skill'} name @param {number} rage @param {boolean} [checked] */
+function skillHTML(role, name, rage, checked = false) {
+  const missing = Math.max(0, role.skillCostCharges * RP_PER_CHARGE - rage);
+  return `<label class="skill-card">
+    <input id="battle-${name}" name="${name}" type="checkbox" ${missing ? 'disabled' : checked ? 'checked' : ''}>
+    <span><strong>${role.skillName}</strong><small>${role.skillCostCharges} Charge${name === 'pre-skill' ? ' · ก่อนทอย' : ''}${missing ? ` · ขาด ${missing} RP` : ''}</small></span>
+    <span class="skill-indicator" aria-hidden="true"></span>
+  </label>`;
 }
 
 /** @param {Game} current @param {Roll['mode']} mode @param {number} selectedSlot */
@@ -185,10 +208,13 @@ function setupHTML(current, mode, selectedSlot) {
   const counter = mode === 'defense' && current.state.inventory[selectedSlot] === 'counter-blade';
   return `<form id="roll-form" class="battle-form">
     ${mode === 'attack' ? `
-      <label class="battle-field">ผู้เล่นที่ยังรอด (รวมคุณ) <input name="alive" type="number" min="2" max="${MAX_PLAYERS}" value="${alive}" inputmode="numeric" required></label>
-      ${isPreRollSkill(role.id) ? `<label class="battle-option"><input name="pre-skill" type="checkbox" ${canUseSkill(current.state, role) ? '' : 'disabled'}> ใช้ ${role.skillName} ก่อนทอย <small>${role.skillCostCharges} Charge</small></label>` : ''}
+      ${stepperHTML('alive', 'ผู้เล่นที่ยังรอด (รวมคุณ)', alive, 2, MAX_PLAYERS)}
+      ${isPreRollSkill(role.id) ? skillHTML(role, 'pre-skill', current.state.rage) : ''}
     ` : `
-      <label class="battle-field">ATK ที่ได้รับ <input name="incoming" type="number" min="0" max="${MAX_ATTACK}" inputmode="numeric" placeholder="0–${MAX_ATTACK}" required></label>
+      <label class="battle-field">ATK ที่ได้รับ <select id="battle-incoming" name="incoming" required>
+        <option value="">เลือก ATK</option>
+        ${Array.from({ length: MAX_ATTACK + 1 }, (_, value) => `<option value="${value}">${value} ATK</option>`).join('')}
+      </select></label>
       ${counter ? '<p class="battle-item-selection">จะใช้รอบนี้ · Counter Blade <span class="battle-note">· รับ ATK เต็มแล้วตีสวน</span></p>'
         : current.state.inventory.includes('counter-blade') ? '<p class="battle-note">แตะ Counter Blade ในไอเทมก่อนทอยเพื่อตีสวน</p>' : ''}
     `}
@@ -204,8 +230,7 @@ function pickHTML(current, roll, choice) {
   const skill = roll.preSkill || choice.skill;
   const slots = availableItems(current.state, role, roll, skill);
   const target = attack ? targetOptions(roll, role, skill, choice) : null;
-  const canActivate = canUseSkill(current.state, role) &&
-    (attack ? !isPreRollSkill(role.id) : role.id === 'engineer' && (choice.slot >= 0 || roll.counterSlot >= 0));
+  const canChooseSkill = attack ? !isPreRollSkill(role.id) : role.id === 'engineer' && (choice.slot >= 0 || roll.counterSlot >= 0);
   const metric = attack || roll.counterSlot >= 0 ? 'Base ATK' : 'Base DEF';
   const [first, second] = preview.effective;
   return `<div id="roll-reveal" class="roll-reveal">
@@ -220,7 +245,7 @@ function pickHTML(current, roll, choice) {
     ${rollOutcomeHTML(roll, role, choice.fortune, preview.effective)}
   </div>
     <form id="choice-form" class="battle-form"${target && !target.fixed.length ? ' data-table-target' : ''}>
-      ${canActivate ? `<label class="battle-option"><input name="skill" type="checkbox" ${choice.skill ? 'checked' : ''}> ใช้ ${role.skillName}</label>` : ''}
+      ${canChooseSkill ? skillHTML(role, 'skill', current.state.rage, choice.skill) : ''}
       ${attack && roll.preSkill && role.id === 'fortune-knight' ? `<label class="battle-field">เลือกผล Golden Blessing
         <select name="fortune">${fortuneFaces(roll).map((face, index) => `<option value="${index}" ${choice.fortune === index ? 'selected' : ''}>${face}–${face}</option>`).join('')}</select></label>` : ''}
       ${attack && skill && role.id === 'illusionist' ? `<label class="battle-field">กติกาเป้าหมาย
@@ -232,7 +257,6 @@ function pickHTML(current, roll, choice) {
           : slots.length ? '<p class="battle-note">แตะไอเทมด้านล่างเพื่อใช้ในรอบนี้</p>' : ''}
       ${attack && skill && role.id === 'witch' && choice.slot >= 0 ? `<label class="battle-field">Enchantment
         <select name="witch-effect"><option value="heal">ฟื้น 3 HP</option><option value="power" ${choice.witchHeal ? '' : 'selected'}>ATK +2</option></select></label>` : ''}
-      <button type="submit" class="primary-button battle-cta">${attack ? 'คำนวณการโจมตี' : 'ยืนยันการป้องกัน'} <span aria-hidden="true">→</span></button>
     </form>`;
 }
 
@@ -253,7 +277,7 @@ export function battleHTML(current, mode, draft) {
       <div class="battle-result"><p>ประกาศผลให้คู่ต่อสู้</p><strong>${result.perTarget} ATK${result.targets.length === 2 ? ' ต่อคน' : ''}</strong>
         <span>${attackTargetText(pending.roll, role, result.skill, pending.choice, result.targets)}</span>${result.targets.length === 2 ? `<small>ATK รวม ${result.total} · แบ่งก่อนหัก DEF</small>` : ''}</div>
       <form id="finish-form" class="battle-form">
-        <label class="battle-field">DMG ที่ถูกสวนหรือสะท้อนรวม <input name="returned" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
+        ${stepperHTML('returned', 'DMG ที่ถูกสวนหรือสะท้อนรวม', 0, 0, Number.MAX_SAFE_INTEGER)}
         <button type="submit" class="primary-button battle-cta">บันทึกผลรอบนี้ <span aria-hidden="true">→</span></button>
       </form>`;
   }
